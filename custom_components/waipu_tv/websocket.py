@@ -277,9 +277,7 @@ async def ws_mediathek(hass: HomeAssistant, connection: Connection, msg: dict[st
     items, more = await loaded_data(hass).async_mediathek_page(
         msg["category"], msg["sort"], msg.get("genre"), msg["page"]
     )
-    connection.send_result(
-        msg["id"], {"items": [_mediathek_item(i) for i in items], "more": more}
-    )
+    connection.send_result(msg["id"], {"items": [_mediathek_item(i) for i in items], "more": more})
 
 
 @websocket_api.websocket_command(

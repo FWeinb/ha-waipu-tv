@@ -221,6 +221,53 @@ async def test_license_relay(client, mock_waipu):
     assert await resp.read() == b"LICENSE"
 
 
+async def test_license_allows_other_origins(client, mock_waipu):
+    mock_waipu.post(URL_LICENSE, json={"license": base64.b64encode(b"LICENSE").decode()})
+    origin = "https://player.example.com"
+
+    preflight = await client.options(
+        "/api/waipu_tv/license",
+        params={"key": KEY},
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert preflight.status == 200
+    assert preflight.headers["Access-Control-Allow-Origin"] == origin
+    assert preflight.headers["Access-Control-Allow-Methods"] == "POST"
+    assert preflight.headers["Access-Control-Allow-Headers"] == "CONTENT-TYPE"
+
+    resp = await client.post(
+        "/api/waipu_tv/license", params={"key": KEY}, headers={"Origin": origin}, data=b"CHALLENGE"
+    )
+    assert resp.status == 200
+    assert resp.headers["Access-Control-Allow-Origin"] == origin
+    assert await resp.read() == b"LICENSE"
+
+    # the key is still checked, and the player can read the error
+    resp = await client.post("/api/waipu_tv/license", headers={"Origin": origin})
+    assert resp.status == 401
+    assert resp.headers["Access-Control-Allow-Origin"] == origin
+
+
+async def test_stream_redirect_allows_other_origins(client, mock_waipu):
+    mock_waipu.post(URL_STREAM, json={"streamUrl": "https://cdn.example.com/ard.mpd"})
+    origin = "https://player.example.com"
+
+    resp = await client.get(
+        "/api/waipu_tv/stream/ard.mpd",
+        params={"key": KEY},
+        headers={"Origin": origin},
+        allow_redirects=False,
+    )
+
+    assert resp.status == 302
+    assert resp.headers["Location"] == "https://cdn.example.com/ard.mpd"
+    assert resp.headers["Access-Control-Allow-Origin"] == origin
+
+
 async def test_hls_proxy(client, mock_waipu):
     master_url = "https://cdn.example.com/ard/master.m3u8"
     mock_waipu.post(URL_STREAM, json={"streamUrl": master_url})

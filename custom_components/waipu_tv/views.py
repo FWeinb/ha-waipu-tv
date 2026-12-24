@@ -65,6 +65,7 @@ class PlaylistView(HomeAssistantView):
     url = f"/api/{DOMAIN}/{{path:.+}}"
     name = f"api:{DOMAIN}:playlists"
     requires_auth = False
+    cors_allowed = True  # browser-based players on any origin; the access key is still required
 
     def __init__(self) -> None:
         # signs proxied HLS URLs so the proxy can't be used to fetch arbitrary URLs

@@ -268,9 +268,7 @@ async def test_mediathek_categories_and_titles(ws, mock_waipu):
         {"id": "serien", "name": "Serien", "genres": []},
     ]
     result = (
-        await command(
-            ws, "mediathek", category="spielfilme", sort="latest", genre="krimi", page=2
-        )
+        await command(ws, "mediathek", category="spielfilme", sort="latest", genre="krimi", page=2)
     )["result"]
     # the fixture's last page is its first
     assert result["more"] is False
@@ -286,9 +284,9 @@ async def test_mediathek_series(ws, mock_waipu):
         json=load_json("mediathek_microsite.json"),
     )
 
-    result = (
-        await command(ws, "mediathek_series", season_id="mediathek-13thstreet:f30512196_1")
-    )["result"]
+    result = (await command(ws, "mediathek_series", season_id="mediathek-13thstreet:f30512196_1"))[
+        "result"
+    ]
 
     assert (result["title"], result["channel"]) == ("Series A", "13th Street")
     assert [s["season"] for s in result["seasons"]] == [1, 2]
