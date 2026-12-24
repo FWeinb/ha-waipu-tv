@@ -187,7 +187,7 @@ The waipu.tv API is undocumented. Only port calls from these sources, never gues
     playlist URLs answer 404.
 32. **Access key is mandatory** and generated during setup: IPTV players can't log in to Home
     Assistant, so these views bypass Home Assistant's auth and check `?key=` instead. A new key
-    locks out old links.
+    locks out old links. With the key, browser-based players on any origin may use them (CORS).
 33. **Address for players:** mirrored from each request (scheme and host, so behind a reverse proxy
     the forwarded ones), not configured: players in different networks or VLANs each get URLs with
     the address they reached Home Assistant on. The panel shows its own browser address.
