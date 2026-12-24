@@ -2,3 +2,4 @@ pytest-homeassistant==2026.11.1
 pytest-timeout
 ruff
 home-assistant-frontend==20261028.5
+habluetooth==7.1.2  # newer versions break pytest-homeassistant 2026.11.1
